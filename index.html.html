@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NextRead - Book Recommendation System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #FFF5F7 0%, #F0E6FF 50%, #E6F5FF 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* Header Section */
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+            padding: 40px 20px;
+            background: linear-gradient(135deg, #FFB6E1 0%, #E1B6FF 50%, #B6E1FF 100%);
+            border-radius: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            color: #fff;
+            font-size: 3.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .header p {
+            color: #fff;
+            font-size: 1.3em;
+            font-weight: 300;
+        }
+
+        /* Navigation Menu */
+        .nav-menu {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #FFB6E1 0%, #FFD6E8 100%);
+            border: none;
+            border-radius: 25px;
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(255, 182, 225, 0.4);
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255, 182, 225, 0.6);
+        }
+
+        .nav-btn.active {
+            background: linear-gradient(135deg, #E1B6FF 0%, #FFB6E1 100%);
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Search Section */
+        .search-section {
+            background: white;
+            border-radius: 25px;
+            padding: 40px;
+            margin-bottom: 40px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+        }
+
+        .search-section h2 {
+            color: #C77DBA;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 15px 20px;
+            border: 2px solid #FFB6E1;
+            border-radius: 15px;
+            font-size: 16px;
+            transition: all 0.3s;
+            color: #333;
+        }
+
+        input[type="text"]::placeholder {
+            color: #999;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #E1B6FF;
+            box-shadow: 0 0 15px rgba(225, 182, 255, 0.3);
+        }
+
+        .search-btn {
+            padding: 15px 40px;
+            background: linear-gradient(135deg, #FFB6E1 0%, #E1B6FF 100%);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .search-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+
+        /* Fun Activities Section */
+        .activities-section {
+            margin-bottom: 50px;
+        }
+
+        .activities-title {
+            color: #C77DBA;
+            font-size: 2em;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .activities-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .activity-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            transition: all 0.3s;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+        .activity-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+            border-color: #FFB6E1;
+        }
+
+        .activity-card.beige {
+            background: linear-gradient(135deg, #F5E6D3 0%, #FFF9F0 100%);
+        }
+
+        .activity-card.lilac {
+            background: linear-gradient(135deg, #E6D7F1 0%, #F5F0FF 100%);
+        }
+
+        .activity-card.pink {
+            background: linear-gradient(135deg, #FFE6F0 0%, #FFF5FA 100%);
+        }
+
+        .activity-icon {
+            font-size: 3.5em;
+            margin-bottom: 15px;
+        }
+
+        .activity-card h3 {
+            color: #C77DBA;
+            margin-bottom: 10px;
+            font-size: 1.3em;
+        }
+
+        .activity-card p {
+            color: #333;
+            font-size: 0.95em;
+            line-height: 1.5;
+        }
+
+        /* Quick Genre Browse */
+        .genre-browse {
+            background: white;
+            border-radius: 25px;
+            padding: 30px;
+            margin-bottom: 40px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+        }
+
+        .genre-browse h2 {
+            color: #C77DBA;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+
+        .genre-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+        }
+
+        .genre-btn {
+            padding: 15px 20px;
+            background: linear-gradient(135deg, #FFE6F0 0%, #E6F5FF 100%);
+            border: 2px solid #FFB6E1;
+            border-radius: 15px;
+            color: #C77DBA;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .genre-btn:hover {
+            background: linear-gradient(135deg, #FFB6E1 0%, #E1B6FF 100%);
+            color: white;
+            transform: translateY(-3px);
+        }
+
+        /* Results Section */
+        .results-section {
+            display: none;
+            background: white;
+            border-radius: 25px;
+            padding: 40px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+        }
+
+        .results-section h2 {
+            color: #C77DBA;
+            margin-bottom: 15px;
+            font-size: 1.8em;
+        }
+
+        .genre-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #FFB6E1 0%, #E1B6FF 100%);
+            color: white;
+            padding: 10px 25px;
+            border-radius: 20px;
+            margin-bottom: 25px;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+
+        .rec-count {
+            color: #C77DBA;
+            font-size: 0.95em;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .books-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .book-card {
+            background: linear-gradient(135deg, #FFF9F0 0%, #FFE6F0 100%);
+            padding: 25px;
+            border-radius: 15px;
+            border-left: 5px solid #FFB6E1;
+            transition: all 0.3s;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+        }
+
+        .book-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+            border-left-color: #E1B6FF;
+        }
+
+        .book-title {
+            font-size: 1.15em;
+            font-weight: 700;
+            color: #7A3B6E;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        .book-author {
+            color: #666;
+            font-style: italic;
+            margin-bottom: 8px;
+            font-size: 0.98em;
+        }
+
+        .book-year {
+            color: #999;
+            font-size: 0.9em;
+        }
+
+        /* Error Message */
+        .error {
+            background: linear-gradient(135deg, #FFB3BA 0%, #FFE5E0 100%);
+            color: #7A3B6E;
+            padding: 15px;
+            border-radius: 15px;
+            margin-top: 20px;
+            display: none;
+            border-left: 4px solid #FFB6E1;
+            font-weight: 500;
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            color: #C77DBA;
+            font-size: 1.2em;
+            display: none;
+            margin-top: 20px;
+            font-weight: 600;
+        }
+
+        .loading::after {
+            content: '...';
+            animation: dots 1.5s steps(4, end) infinite;
+        }
+
+        @keyframes dots {
+            0%, 20% { content: ''; }
+            40% { content: '.'; }
+            60% { content: '..'; }
+            80%, 100% { content: '...'; }
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 30px;
+            color: #C77DBA;
+            font-size: 0.95em;
+            font-weight: 500;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .activities-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .genre-buttons {
+                grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            }
+
+            .books-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <h1>📚 NextRead</h1>
+        <p>Discover Your Next Favorite Book ✨</p>
+    </div>
+
+    <div class="container">
+        <!-- Navigation Menu -->
+        <div class="nav-menu">
+            <button class="nav-btn active" onclick="showSection('search')">🔍 Search</button>
+            <button class="nav-btn" onclick="showSection('activities')">🎨 Activities</button>
+            <button class="nav-btn" onclick="showSection('browse')">📂 Browse Genres</button>
+        </div>
+
+        <!-- Search Section -->
+        <div class="search-section" id="search-section">
+            <h2>Find Your Next Read 📖</h2>
+            <form id="recommendForm">
+                <div class="search-box">
+                    <input
+                        type="text"
+                        id="bookTitle"
+                        name="book_title"
+                        placeholder="Enter a book title... e.g., Harry Potter, It Ends with Us"
+                        list="booksList"
+                        autocomplete="off"
+                    >
+                    <datalist id="booksList"></datalist>
+                    <button type="submit" class="search-btn">Search</button>
+                </div>
+            </form>
+            <div class="loading" id="loading"></div>
+            <div class="error" id="error"></div>
+        </div>
+
+        <!-- Fun Activities Section -->
+        <div id="activities-section" style="display: none;">
+            <h2 class="activities-title">📖 Fun Book Activities 🎉</h2>
+            <div class="activities-grid">
+                <div class="activity-card beige">
+                    <div class="activity-icon">📖</div>
+                    <h3>Reading Challenge</h3>
+                    <p>Set a goal to read a certain number of books this month and track your progress!</p>
+                </div>
+                <div class="activity-card lilac">
+                    <div class="activity-icon">⭐</div>
+                    <h3>Rate & Review</h3>
+                    <p>Give your honest ratings and reviews to help other readers find great books.</p>
+                </div>
+                <div class="activity-card pink">
+                    <div class="activity-icon">👥</div>
+                    <h3>Book Club</h3>
+                    <p>Join our community book club and discuss your favorite reads with fellow readers!</p>
+                </div>
+                <div class="activity-card beige">
+                    <div class="activity-icon">🏆</div>
+                    <h3>Achievement Badges</h3>
+                    <p>Unlock badges as you complete reading milestones and challenges.</p>
+                </div>
+                <div class="activity-card lilac">
+                    <div class="activity-icon">📝</div>
+                    <h3>Reading Lists</h3>
+                    <p>Create and share personalized reading lists with friends and family.</p>
+                </div>
+                <div class="activity-card pink">
+                    <div class="activity-icon">🎁</div>
+                    <h3>Book Swap</h3>
+                    <p>Exchange books with other readers in your area and expand your library!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Genre Browse Section -->
+        <div id="browse-section" style="display: none;">
+            <div class="genre-browse">
+                <h2>📂 Browse by Genre</h2>
+                <div class="genre-buttons">
+                    <button class="genre-btn" onclick="browseGenre('Fantasy')">Fantasy</button>
+                    <button class="genre-btn" onclick="browseGenre('Contemporary Romance')">Romance</button>
+                    <button class="genre-btn" onclick="browseGenre('Mystery Thriller')">Thriller</button>
+                    <button class="genre-btn" onclick="browseGenre('Young Adult')">Young Adult</button>
+                    <button class="genre-btn" onclick="browseGenre('Science Fiction')">Sci-Fi</button>
+                    <button class="genre-btn" onclick="browseGenre('Fiction')">Fiction</button>
+                    <button class="genre-btn" onclick="browseGenre('Horror')">Horror</button>
+                    <button class="genre-btn" onclick="browseGenre('Self-Help')">Self-Help</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="results-section" id="results-section">
+            <h2>📚 Recommended Books for You:</h2>
+            <div class="genre-badge" id="genreBadge"></div>
+            <div class="rec-count" id="recCount"></div>
+            <div class="books-grid" id="recommendationsList"></div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <p>✨ Happy Reading! Discover magic in every page ✨</p>
+    </div>
+
+    <script>
+        // Expanded books database
+        const booksDatabase = [
+            // Fantasy
+            { title: 'Harry Potter and the Philosopher\'s Stone', author: 'J.K. Rowling', genre: 'Fantasy', year: 1997 },
+            { title: 'Harry Potter and the Chamber of Secrets', author: 'J.K. Rowling', genre: 'Fantasy', year: 1998 },
+            { title: 'Harry Potter and the Prisoner of Azkaban', author: 'J.K. Rowling', genre: 'Fantasy', year: 1999 },
+            { title: 'The Lord of the Rings', author: 'J.R.R. Tolkien', genre: 'Fantasy', year: 1954 },
+            { title: 'The Hobbit', author: 'J.R.R. Tolkien', genre: 'Fantasy', year: 1937 },
+            { title: 'A Game of Thrones', author: 'George R.R. Martin', genre: 'Fantasy', year: 1996 },
+            { title: 'A Clash of Kings', author: 'George R.R. Martin', genre: 'Fantasy', year: 1998 },
+            { title: 'The Name of the Wind', author: 'Patrick Rothfuss', genre: 'Fantasy', year: 2007 },
+            { title: 'Eragon', author: 'Christopher Paolini', genre: 'Fantasy', year: 2003 },
+            { title: 'The Magician', author: 'Lev Grossman', genre: 'Fantasy', year: 2009 },
+            { title: 'Six of Crows', author: 'Leigh Bardugo', genre: 'Fantasy', year: 2015 },
+            { title: 'Circé', author: 'Madeline Miller', genre: 'Fantasy', year: 2018 },
+
+            // Contemporary Romance / Colleen Hoover
+            { title: 'It Ends with Us', author: 'Colleen Hoover', genre: 'Contemporary Romance', year: 2016 },
+            { title: 'Ugly Love', author: 'Colleen Hoover', genre: 'Contemporary Romance', year: 2014 },
+            { title: 'Maybe Someday', author: 'Colleen Hoover', genre: 'Contemporary Romance', year: 2014 },
+            { title: 'Maybe Not', author: 'Colleen Hoover', genre: 'Contemporary Romance', year: 2014 },
+            { title: 'Slammed', author: 'Colleen Hoover', genre: 'Contemporary Romance', year: 2012 },
+            { title: 'Point of Retreat', author: 'Colleen Hoover', genre: 'Contemporary Romance', year: 2012 },
+            { title: 'This Girl', author: 'Colleen Hoover', genre: 'Contemporary Romance', year: 2013 },
+            { title: 'November 9', author: 'Colleen Hoover', genre: 'Contemporary Romance', year: 2015 },
+            { title: 'It Starts with Us', author: 'Colleen Hoover', genre: 'Contemporary Romance', year: 2022 },
+            { title: 'Verity', author: 'Colleen Hoover', genre: 'Contemporary Romance', year: 2018 },
+            { title: 'Reminders of Him', author: 'Colleen Hoover', genre: 'Contemporary Romance', year: 2022 },
+            { title: 'Heart Bones', author: 'Colleen Hoover', genre: 'Contemporary Romance', year: 2020 },
+
+            // Classic Romance / Fiction
+            { title: 'Pride and Prejudice', author: 'Jane Austen', genre: 'Classic Romance', year: 1813 },
+            { title: 'Emma', author: 'Jane Austen', genre: 'Classic Romance', year: 1815 },
+            { title: 'Sense and Sensibility', author: 'Jane Austen', genre: 'Classic Romance', year: 1811 },
+            { title: 'Jane Eyre', author: 'Charlotte Brontë', genre: 'Classic Romance', year: 1847 },
+            { title: 'Wuthering Heights', author: 'Emily Brontë', genre: 'Classic Romance', year: 1847 },
+            { title: 'The Notebook', author: 'Nicholas Sparks', genre: 'Contemporary Romance', year: 1996 },
+            { title: 'A Walk to Remember', author: 'Nicholas Sparks', genre: 'Contemporary Romance', year: 2002 },
+            { title: 'The Fault in Our Stars', author: 'John Green', genre: 'Young Adult Romance', year: 2012 },
+            { title: 'Eleanor & Park', author: 'Rainbow Rowell', genre: 'Young Adult Romance', year: 2013 },
+
+            // Fiction
+            { title: 'To Kill a Mockingbird', author: 'Harper Lee', genre: 'Fiction', year: 1960 },
+            { title: '1984', author: 'George Orwell', genre: 'Fiction', year: 1949 },
+            { title: 'The Great Gatsby', author: 'F. Scott Fitzgerald', genre: 'Fiction', year: 1925 },
+            { title: 'Of Mice and Men', author: 'John Steinbeck', genre: 'Fiction', year: 1937 },
+            { title: 'The Catcher in the Rye', author: 'J.D. Salinger', genre: 'Fiction', year: 1951 },
+            { title: 'Beloved', author: 'Toni Morrison', genre: 'Fiction', year: 1987 },
+            { title: 'The Kite Runner', author: 'Khaled Hosseini', genre: 'Fiction', year: 2003 },
+            { title: 'A Thousand Splendid Suns', author: 'Khaled Hosseini', genre: 'Fiction', year: 2007 },
+
+            // Mystery / Thriller
+            { title: 'The Da Vinci Code', author: 'Dan Brown', genre: 'Mystery Thriller', year: 2003 },
+            { title: 'Angels & Demons', author: 'Dan Brown', genre: 'Mystery Thriller', year: 2000 },
+            { title: 'The Lost Symbol', author: 'Dan Brown', genre: 'Mystery Thriller', year: 2009 },
+            { title: 'Gone Girl', author: 'Gillian Flynn', genre: 'Mystery Thriller', year: 2012 },
+            { title: 'Sharp Objects', author: 'Gillian Flynn', genre: 'Mystery Thriller', year: 2006 },
+            { title: 'The Girl with the Dragon Tattoo', author: 'Stieg Larsson', genre: 'Mystery Thriller', year: 2005 },
+            { title: 'The Girl Who Played with Fire', author: 'Stieg Larsson', genre: 'Mystery Thriller', year: 2006 },
+            { title: 'Sherlock Holmes', author: 'Arthur Conan Doyle', genre: 'Mystery Thriller', year: 1887 },
+            { title: 'Murder on the Orient Express', author: 'Agatha Christie', genre: 'Mystery Thriller', year: 1934 },
+            { title: 'And Then There Were None', author: 'Agatha Christie', genre: 'Mystery Thriller', year: 1939 },
+            { title: 'The Silent Patient', author: 'Alex Michaelides', genre: 'Mystery Thriller', year: 2019 },
+            { title: 'A Good Girl\'s Guide to Murder', author: 'Holly Jackson', genre: 'Mystery Thriller', year: 2019 },
+
+            // Science Fiction
+            { title: 'Dune', author: 'Frank Herbert', genre: 'Science Fiction', year: 1965 },
+            { title: 'Foundation', author: 'Isaac Asimov', genre: 'Science Fiction', year: 1951 },
+            { title: 'Ender\'s Game', author: 'Orson Scott Card', genre: 'Science Fiction', year: 1985 },
+            { title: 'Neuromancer', author: 'William Gibson', genre: 'Science Fiction', year: 1984 },
+            { title: 'The Martian', author: 'Andy Weir', genre: 'Science Fiction', year: 2011 },
+            { title: 'Brave New World', author: 'Aldous Huxley', genre: 'Science Fiction', year: 1932 },
+            { title: 'The Time Machine', author: 'H.G. Wells', genre: 'Science Fiction', year: 1895 },
+            { title: 'Project Hail Mary', author: 'Andy Weir', genre: 'Science Fiction', year: 2021 },
+            { title: 'The Three-Body Problem', author: 'Liu Cixin', genre: 'Science Fiction', year: 2008 },
+
+            // Young Adult
+            { title: 'The Hunger Games', author: 'Suzanne Collins', genre: 'Young Adult', year: 2008 },
+            { title: 'Catching Fire', author: 'Suzanne Collins', genre: 'Young Adult', year: 2009 },
+            { title: 'Mockingjay', author: 'Suzanne Collins', genre: 'Young Adult', year: 2010 },
+            { title: 'Divergent', author: 'Veronica Roth', genre: 'Young Adult', year: 2011 },
+            { title: 'Insurgent', author: 'Veronica Roth', genre: 'Young Adult', year: 2012 },
+            { title: 'Allegiant', author: 'Veronica Roth', genre: 'Young Adult', year: 2013 },
+            { title: 'The Maze Runner', author: 'James Dashner', genre: 'Young Adult', year: 2009 },
+            { title: 'The Scorch Trials', author: 'James Dashner', genre: 'Young Adult', year: 2010 },
+            { title: 'Percy Jackson and the Lightning Thief', author: 'Rick Riordan', genre: 'Young Adult', year: 2005 },
+            { title: 'Percy Jackson and the Sea of Monsters', author: 'Rick Riordan', genre: 'Young Adult', year: 2006 },
+            { title: 'Percy Jackson and the Titan\'s Curse', author: 'Rick Riordan', genre: 'Young Adult', year: 2007 },
+            { title: 'Twilight', author: 'Stephenie Meyer', genre: 'Young Adult', year: 2005 },
+            { title: 'New Moon', author: 'Stephenie Meyer', genre: 'Young Adult', year: 2006 },
+            { title: 'Eclipse', author: 'Stephenie Meyer', genre: 'Young Adult', year: 2007 },
+            { title: 'Breaking Dawn', author: 'Stephenie Meyer', genre: 'Young Adult', year: 2008 },
+
+            // Horror
+            { title: 'The Shining', author: 'Stephen King', genre: 'Horror', year: 1977 },
+            { title: 'It', author: 'Stephen King', genre: 'Horror', year: 1986 },
+            { title: 'The Stand', author: 'Stephen King', genre: 'Horror', year: 1978 },
+            { title: 'Carrie', author: 'Stephen King', genre: 'Horror', year: 1974 },
+            { title: 'Dracula', author: 'Bram Stoker', genre: 'Horror', year: 1897 },
+            { title: 'Frankenstein', author: 'Mary Shelley', genre: 'Horror', year: 1818 },
+            { title: 'The Haunting of Hill House', author: 'Shirley Jackson', genre: 'Horror', year: 1959 },
+
+            // Self-Help / Non-Fiction
+            { title: 'Atomic Habits', author: 'James Clear', genre: 'Self-Help', year: 2018 },
+            { title: 'The 7 Habits of Highly Effective People', author: 'Stephen Covey', genre: 'Self-Help', year: 1989 },
+            { title: 'Sapiens', author: 'Yuval Noah Harari', genre: 'Non-Fiction', year: 2011 },
+            { title: 'Thinking, Fast and Slow', author: 'Daniel Kahneman', genre: 'Non-Fiction', year: 2011 },
+            { title: 'The Power of Now', author: 'Eckhart Tolle', genre: 'Self-Help', year: 1997 }
+        ];
+
+        // Initialize datalist
+        function initializeBooksList() {
+            const datalist = document.getElementById('booksList');
+            booksDatabase.forEach(book => {
+                const option = document.createElement('option');
+                option.value = book.title;
+                datalist.appendChild(option);
+            });
+        }
+
+        // Get genre of a book
+        function getGenre(bookTitle) {
+            const book = booksDatabase.find(b => b.title.toLowerCase() === bookTitle.toLowerCase());
+            return book ? book.genre : null;
+        }
+
+        // Get recommendations (NOW SHOWS ALL BOOKS IN GENRE!)
+        function getRecommendations(bookTitle) {
+            const genre = getGenre(bookTitle);
+
+            if (genre === null) {
+                return { genre: null, recommendations: [], error: 'Book not found in database' };
+            }
+
+            const sameGenreBooks = booksDatabase.filter(b =>
+                b.genre === genre &&
+                b.title.toLowerCase() !== bookTitle.toLowerCase()
+            );
+
+            return {
+                genre: genre,
+                recommendations: sameGenreBooks,
+                error: null
+            };
+        }
+
+        // Display recommendations
+        function displayRecommendations(data) {
+            const resultsSection = document.getElementById('results-section');
+            const genreBadge = document.getElementById('genreBadge');
+            const recCount = document.getElementById('recCount');
+            const recommendationsList = document.getElementById('recommendationsList');
+
+            genreBadge.textContent = `✨ Genre: ${data.genre} ✨`;
+            recCount.textContent = `Found ${data.recommendations.length} amazing book${data.recommendations.length !== 1 ? 's' : ''} in this genre!`;
+
+            if (data.recommendations.length === 0) {
+                recommendationsList.innerHTML = '<p style="color: #7A3B6E;">No more books available in this genre.</p>';
+            } else {
+                recommendationsList.innerHTML = data.recommendations.map(book => `
+                    <div class="book-card">
+                        <div class="book-title">📖 ${book.title}</div>
+                        <div class="book-author">✍️ by ${book.author}</div>
+                        <div class="book-year">📅 Published: ${book.year}</div>
+                    </div>
+                `).join('');
+            }
+
+            resultsSection.style.display = 'block';
+            resultsSection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Handle form submission
+        document.getElementById('recommendForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const bookTitle = document.getElementById('bookTitle').value.trim();
+            const loading = document.getElementById('loading');
+            const error = document.getElementById('error');
+
+            loading.style.display = 'block';
+            error.style.display = 'none';
+
+            setTimeout(() => {
+                loading.style.display = 'none';
+
+                if (!bookTitle) {
+                    error.textContent = '❌ Please enter a book title';
+                    error.style.display = 'block';
+                    return;
+                }
+
+                const data = getRecommendations(bookTitle);
+
+                if (data.error) {
+                    error.textContent = '❌ ' + data.error;
+                    error.style.display = 'block';
+                } else {
+                    displayRecommendations(data);
+                }
+            }, 500);
+        });
+
+        // Show/hide sections
+        function showSection(section) {
+            document.getElementById('search-section').style.display = section === 'search' ? 'block' : 'none';
+            document.getElementById('activities-section').style.display = section === 'activities' ? 'block' : 'none';
+            document.getElementById('browse-section').style.display = section === 'browse' ? 'block' : 'none';
+            document.getElementById('results-section').style.display = 'none';
+
+            // Update active button
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        // Browse by genre
+        function browseGenre(genre) {
+            const books = booksDatabase.filter(b => b.genre === genre);
+            const data = {
+                genre: genre,
+                recommendations: books
+            };
+            displayRecommendations(data);
+        }
+
+        // Initialize
+        window.addEventListener('load', initializeBooksList);
+    </script>
+</body>
+</html>
